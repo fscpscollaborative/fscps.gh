@@ -10,7 +10,9 @@ Param(
     [Parameter(HelpMessage = "Settings from repository in compressed Json format", Mandatory = $false)]
     [string] $settingsJson = '',
     [Parameter(HelpMessage = "Secrets from repository in compressed Json format", Mandatory = $false)]
-    [string] $secretsJson = ''
+    [string] $secretsJson = '',
+    [Parameter(HelpMessage = "The LCS API URI", Mandatory = $false)]
+    [string] $LcsApiUri = ''
 )
 $ErrorActionPreference = "Stop"
 Set-StrictMode -Version 2.0
@@ -175,7 +177,19 @@ try {
             {
                 Convert-FSCPSTextToAscii -Text "Upload artifact to the LCS" -Font "Term" -BorderType DoubleDots -HorizontalLayout ControlledSmushing -ScreenWigth 110 -Padding 2
                 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-                Get-D365LcsApiToken -ClientId $settings.lcsClientId -Username "$lcsUsernameSecretname" -Password "$lcsPasswordSecretName" -LcsApiUri "https://lcsapi.lcs.dynamics.com" -Verbose | Set-D365LcsApiConfig -ProjectId $settings.lcsProjectId
+                $resolvedLcsApiUri = $LcsApiUri
+                if ([string]::IsNullOrWhiteSpace($resolvedLcsApiUri) -and $settings.ContainsKey('lcsApiUri') -and -not [string]::IsNullOrWhiteSpace([string]$settings['lcsApiUri'])) {
+                    $resolvedLcsApiUri = [string]$settings['lcsApiUri']
+                }
+                if ([string]::IsNullOrWhiteSpace($resolvedLcsApiUri)) {
+                    $resolvedLcsApiUri = 'https://lcsapi.lcs.dynamics.com'
+                }
+                $resolvedLcsApiUri = $resolvedLcsApiUri.Trim()
+                if ($resolvedLcsApiUri -notmatch '^https?://') {
+                    $resolvedLcsApiUri = "https://$resolvedLcsApiUri"
+                }
+                $resolvedLcsApiUri = $resolvedLcsApiUri.TrimEnd('/')
+                Get-D365LcsApiToken -ClientId $settings.lcsClientId -Username "$lcsUsernameSecretname" -Password "$lcsPasswordSecretName" -LcsApiUri $resolvedLcsApiUri -Verbose | Set-D365LcsApiConfig -ProjectId $settings.lcsProjectId
                 $assetId = Invoke-D365LcsUpload -FilePath "$deployablePackagePath" -FileType "SoftwareDeployablePackage" -Name "$pname" -Verbose -EnableException
 
                 #Deploy asset to the LCS Environment

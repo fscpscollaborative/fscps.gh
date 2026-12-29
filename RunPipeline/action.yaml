@@ -29,6 +29,10 @@ inputs:
     description: The application type. FSCM/Commerce/ECommerce
     required: false
     default: 'FSCM'
+  lcs_api_uri:
+    description: The LCS API URI (for example https://lcsapi.lcs.dynamics.com or https://lcsapi.eu.lcs.dynamics.com)
+    required: false
+    default: 'https://lcsapi.lcs.dynamics.com'
 outputs:
   package_name:
     description: Package name
@@ -48,7 +52,7 @@ outputs:
 runs:
   using: composite
   steps:
-    - run: try { ${{ github.action_path }}/RunPipeline.ps1 -type '${{ inputs.type }}' -actor '${{ inputs.actor }}' -EnvironmentName '${{ inputs.environment_name }}' -DynamicsVersion '${{ inputs.version }}' -token '${{ inputs.token }}' -settingsJson '${{ inputs.settingsJson }}' -secretsJson '${{ inputs.secretsJson }}' } catch { Write-Host "::Error::Unexpected error when running action ($($_.Exception.Message))"; exit 1 }
+    - run: try { ${{ github.action_path }}/RunPipeline.ps1 -type '${{ inputs.type }}' -actor '${{ inputs.actor }}' -EnvironmentName '${{ inputs.environment_name }}' -DynamicsVersion '${{ inputs.version }}' -token '${{ inputs.token }}' -settingsJson '${{ inputs.settingsJson }}' -secretsJson '${{ inputs.secretsJson }}' -LcsApiUri '${{ inputs.lcs_api_uri }}' } catch { Write-Host "::Error::Unexpected error when running action ($($_.Exception.Message))"; exit 1 }
       id: runpipeline
       shell: PowerShell
 branding:

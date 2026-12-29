@@ -12,12 +12,14 @@ Param(
     [Parameter(HelpMessage = "Secrets from repository in compressed Json format", Mandatory = $false)]
     [string] $secretsJson = '',
     [Parameter(HelpMessage = "The environment type FSCM/Commerce", Mandatory = $false)]
-    [string] $type = 'FSCM'
+    [string] $type = 'FSCM',
+    [Parameter(HelpMessage = "The LCS API URI", Mandatory = $false)]
+    [string] $LcsApiUri = ''
 )
 
 switch($type)
 {
-    'FSCM' { & $PSScriptRoot\RunFSCMPipeline.ps1 -actor $actor -EnvironmentName $EnvironmentName -DynamicsVersion $DynamicsVersion -token $token -settingsJson $settingsJson -secretsJson $secretsJson }
+    'FSCM' { & $PSScriptRoot\RunFSCMPipeline.ps1 -actor $actor -EnvironmentName $EnvironmentName -DynamicsVersion $DynamicsVersion -token $token -settingsJson $settingsJson -secretsJson $secretsJson -LcsApiUri $LcsApiUri }
     'ECommerce' { & $PSScriptRoot\RunECommercePipeline.ps1 -actor $actor -EnvironmentName $EnvironmentName -DynamicsVersion $DynamicsVersion -token $token -settingsJson $settingsJson -secretsJson $secretsJson }
     'Commerce' { & $PSScriptRoot\RunCommercePipeline.ps1 -actor $actor -EnvironmentName $EnvironmentName -DynamicsVersion $DynamicsVersion -token $token -settingsJson $settingsJson -secretsJson $secretsJson }
 }

@@ -23,6 +23,9 @@ Run pipeline in FSC-PS repository
 ### settingsJson (Default: '') 
  Settings from repository in compressed Json format 
 
+### lcs_api_uri (Default: 'https://lcsapi.lcs.dynamics.com') 
+ The LCS API URI (for example https://lcsapi.lcs.dynamics.com or https://lcsapi.eu.lcs.dynamics.com) 
+
 ## :arrow_up: Outputs 
 ### modelfile_path (Default: '') 
  Modelfile path 
