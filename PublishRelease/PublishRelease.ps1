@@ -68,7 +68,11 @@ try {
     Write-Output "Tag is : $tag"
 
     $latestRelease = Get-LatestRelease -token $token
-    $releaseNote = Get-ReleaseNotes -token $token -tag_name "$tag" -previous_tag_name $($latestRelease.tag_name)
+    $previousTagName = ""
+    if ($null -ne $latestRelease -and $null -ne $latestRelease.PSObject.Properties['tag_name']) {
+        $previousTagName = [string]$latestRelease.tag_name
+    }
+    $releaseNote = Get-ReleaseNotes -token $token -tag_name "$tag" -previous_tag_name $previousTagName
 
     if($type -eq "Commerce")
     {
